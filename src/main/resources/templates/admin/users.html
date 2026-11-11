@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration — Users</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+    <div class="auth-bar" sec:authorize="isAuthenticated()">
+        <div class="auth-info">
+            <span>Signed in as: <strong sec:authentication="name">admin</strong></span>
+            <span class="role-badge" sec:authentication="principal.authorities">[ROLE_ADMIN]</span>
+        </div>
+        <div class="auth-links">
+            <a th:href="@{/}" class="nav-link">Home</a>
+            <a th:href="@{/books}" class="nav-link">Catalogue</a>
+            <a th:href="@{/swagger-ui.html}" class="nav-link">Swagger UI</a>
+            <form th:action="@{/logout}" method="post" class="inline-form">
+                <button type="submit" class="btn-logout">Log out</button>
+            </form>
+        </div>
+    </div>
+
+    <h1>Administrator Area — Registered Users</h1>
+
+    <div class="card">
+        <p>Restricted to <code>ROLE_ADMIN</code> (URL rule <code>/admin/**</code> + method rule <code>@PreAuthorize("hasRole('ADMIN')")</code>). All passwords are stored as salted BCrypt hashes (<code>$2a$10$...</code>), never in plaintext.</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Roles</th>
+                <th>Enabled</th>
+                <th>BCrypt Hash (in DB)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="u : ${users}">
+                <td th:text="${u.id}">1</td>
+                <td><strong th:text="${u.username}">user</strong></td>
+                <td>
+                    <span class="role-badge" th:each="r : ${u.roles}" th:text="'ROLE_' + ${r}">ROLE_USER</span>
+                </td>
+                <td>
+                    <span th:if="${u.enabled}" class="badge-enabled">ACTIVE</span>
+                    <span th:unless="${u.enabled}" class="badge-disabled">DISABLED</span>
+                </td>
+                <td class="hash-cell" th:text="${u.passwordHash}">$2a$10$...</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p><a th:href="@{/books}" class="btn-secondary">Back to Books Catalogue</a></p>
+</body>
+</html>

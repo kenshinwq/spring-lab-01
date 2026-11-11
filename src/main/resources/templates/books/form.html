@@ -1,11 +1,26 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title th:text="#{book.new}">New book</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+    <div class="auth-bar" sec:authorize="isAuthenticated()">
+        <div class="auth-info">
+            <span>Signed in as: <strong sec:authentication="name">admin</strong></span>
+            <span class="role-badge" sec:authentication="principal.authorities">[ROLE_ADMIN]</span>
+        </div>
+        <div class="auth-links">
+            <a th:href="@{/}" class="nav-link">Home</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link admin-link">Administration</a>
+            <form th:action="@{/logout}" method="post" class="inline-form">
+                <button type="submit" class="btn-logout">Log out</button>
+            </form>
+        </div>
+    </div>
+
     <div class="header-nav">
         <h1 th:text="#{book.new}">New book</h1>
         <div class="lang-switch">

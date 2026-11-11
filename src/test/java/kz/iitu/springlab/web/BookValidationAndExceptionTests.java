@@ -3,20 +3,25 @@ package kz.iitu.springlab.web;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
 
 import static org.hamcrest.Matchers.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
+@WithMockUser(username = "admin", roles = {"USER", "ADMIN"})
 class BookValidationAndExceptionTests {
 
     @Autowired
@@ -37,6 +42,7 @@ class BookValidationAndExceptionTests {
     @DisplayName("Task 2: Submitting empty form fails validation and retains typed values")
     void testSubmitEmptyFormFailsValidation() throws Exception {
         mockMvc.perform(post("/books")
+                        .with(csrf())
                         .locale(Locale.ENGLISH)
                         .param("title", "")
                         .param("author", "")
@@ -51,6 +57,7 @@ class BookValidationAndExceptionTests {
     @DisplayName("Task 2: Submitting year 1200 and no genre reports both errors in English")
     void testSubmitYear1200AndNoGenre() throws Exception {
         mockMvc.perform(post("/books")
+                        .with(csrf())
                         .locale(Locale.ENGLISH)
                         .param("title", "Clean Code")
                         .param("author", "Robert Martin")
@@ -66,6 +73,7 @@ class BookValidationAndExceptionTests {
     @DisplayName("Task 4.1 & 4.2: Custom constraint @NoDigits rejects author with numbers (e.g. Bloch 2018)")
     void testCustomConstraintNoDigits() throws Exception {
         mockMvc.perform(post("/books")
+                        .with(csrf())
                         .locale(Locale.ENGLISH)
                         .param("title", "Effective Java")
                         .param("author", "Bloch 2018")
@@ -81,6 +89,7 @@ class BookValidationAndExceptionTests {
     @DisplayName("Variant 2: Class-level constraint @ValidReprintYear rejects reprintYear preceding first edition year")
     void testVariant2ClassLevelConstraint() throws Exception {
         mockMvc.perform(post("/books")
+                        .with(csrf())
                         .locale(Locale.ENGLISH)
                         .param("title", "Domain-Driven Design")
                         .param("author", "Eric Evans")
@@ -97,6 +106,7 @@ class BookValidationAndExceptionTests {
     @DisplayName("Task 2.4: Valid submission redirects with flash message (Post/Redirect/Get)")
     void testValidSubmissionRedirects() throws Exception {
         mockMvc.perform(post("/books")
+                        .with(csrf())
                         .locale(Locale.ENGLISH)
                         .param("title", "Refactoring")
                         .param("author", "Martin Fowler")
@@ -122,6 +132,7 @@ class BookValidationAndExceptionTests {
                 .andExpect(content().string(containsString("Год")));
 
         mockMvc.perform(post("/books")
+                        .with(csrf())
                         .param("lang", "ru")
                         .locale(Locale.forLanguageTag("ru"))
                         .param("title", "")

@@ -1,11 +1,27 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title th:text="#{books.catalogue}">Catalogue</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
+    <div class="auth-bar" sec:authorize="isAuthenticated()">
+        <div class="auth-info">
+            <span>Signed in as: <strong sec:authentication="name">user</strong></span>
+            <span class="role-badge" sec:authentication="principal.authorities">[ROLE_USER]</span>
+        </div>
+        <div class="auth-links">
+            <a th:href="@{/}" class="nav-link">Home</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link admin-link">Administration</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/swagger-ui.html}" class="nav-link">Swagger UI</a>
+            <form th:action="@{/logout}" method="post" class="inline-form">
+                <button type="submit" class="btn-logout">Log out</button>
+            </form>
+        </div>
+    </div>
+
     <div class="header-nav">
         <h1 th:text="#{books.catalogue}">Catalogue</h1>
         <div class="lang-switch">
@@ -18,7 +34,7 @@
     <p th:if="${message}" class="flash" th:text="${message}"></p>
 
     <div class="actions-bar">
-        <a th:href="@{/books/new}" class="btn-primary" th:text="#{books.newBookLink}">+ Add new book</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/books/new}" class="btn-primary" th:text="#{books.newBookLink}">+ Add new book</a>
     </div>
 
     <table>
@@ -28,6 +44,7 @@
                 <th th:text="#{book.title}">Title</th>
                 <th th:text="#{book.author}">Author</th>
                 <th th:text="#{book.year}">Year</th>
+                <th sec:authorize="hasRole('ADMIN')">Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -36,6 +53,11 @@
                 <td><a th:href="@{/books/{id}(id=${book.id})}" th:text="${book.title}">Title</a></td>
                 <td th:text="${book.author}">Author</td>
                 <td th:text="${book.year}">2020</td>
+                <td sec:authorize="hasRole('ADMIN')">
+                    <form th:action="@{/books/{id}/delete(id=${book.id})}" method="post" class="inline-form">
+                        <button type="submit" class="btn-danger">Delete</button>
+                    </form>
+                </td>
             </tr>
         </tbody>
     </table>

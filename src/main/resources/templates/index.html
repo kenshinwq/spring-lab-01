@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spring Security Library — Lab 10</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+    <div class="auth-bar" sec:authorize="isAuthenticated()">
+        <div class="auth-info">
+            <span>Signed in as: <strong sec:authentication="name">user</strong></span>
+            <span class="role-badge" sec:authentication="principal.authorities">[ROLE_USER]</span>
+        </div>
+        <div class="auth-links">
+            <a th:href="@{/books}" class="nav-link">Catalogue</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link admin-link">Administration</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/swagger-ui.html}" class="nav-link">Swagger UI</a>
+            <form th:action="@{/logout}" method="post" class="inline-form">
+                <button type="submit" class="btn-logout">Log out</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="auth-bar auth-anon" sec:authorize="isAnonymous()">
+        <div class="auth-info">
+            <span>Status: <strong>Anonymous (Not logged in)</strong></span>
+        </div>
+        <div class="auth-links">
+            <a th:href="@{/login}" class="btn-primary">Log in</a>
+            <a th:href="@{/register}" class="btn-secondary">Register (Variant 2)</a>
+        </div>
+    </div>
+
+    <h1>Spring Lab 10 — Security Subsystem</h1>
+
+    <div class="flash" th:if="${param.logout}">
+        You have been logged out safely.
+    </div>
+
+    <div class="card">
+        <p>Welcome to the Books Catalogue &amp; Security Laboratory Work (Lab 10).</p>
+        <p>This application enforces database authentication (<code>app_user</code>), BCrypt password hashing, role-based access control (<code>ROLE_USER</code> / <code>ROLE_ADMIN</code>), method-level security (<code>@PreAuthorize</code>), CSRF protection, and self-registration (Variant 2).</p>
+
+        <ul class="home-links">
+            <li><a th:href="@{/books}">Books Catalogue (<code>GET /books</code> — requires <code>USER</code> or <code>ADMIN</code>)</a></li>
+            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/books/new}">Add New Book (<code>GET/POST /books/new</code> — <code>ADMIN</code> only)</a></li>
+            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}">Administrator User Panel (<code>GET /admin</code> — <code>ADMIN</code> only)</a></li>
+            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/swagger-ui.html}">REST API Documentation (Swagger UI — <code>ADMIN</code> only)</a></li>
+            <li><a th:href="@{/register}">Self-Registration Form (<code>GET/POST /register</code> — Public, Variant 2)</a></li>
+            <li sec:authorize="isAnonymous()"><a th:href="@{/login}">Sign In (<code>/login</code>)</a></li>
+        </ul>
+    </div>
+</body>
+</html>

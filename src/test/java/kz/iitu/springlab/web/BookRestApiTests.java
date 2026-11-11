@@ -6,16 +6,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.hamcrest.Matchers.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+@Transactional
+@WithMockUser(username = "admin", roles = {"USER", "ADMIN"})
 class BookRestApiTests {
 
     @Autowired
@@ -72,6 +75,7 @@ class BookRestApiTests {
                 }
                 """;
         mockMvc.perform(post("/api/books")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isCreated())
@@ -93,6 +97,7 @@ class BookRestApiTests {
                 }
                 """;
         mockMvc.perform(post("/api/books")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest())
@@ -112,6 +117,7 @@ class BookRestApiTests {
                 }
                 """;
         mockMvc.perform(post("/api/books")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isConflict())
@@ -133,6 +139,7 @@ class BookRestApiTests {
                 }
                 """;
         mockMvc.perform(put("/api/books/1")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isOk())
@@ -144,11 +151,11 @@ class BookRestApiTests {
     @DisplayName("Task 2 & 3: DELETE /api/books/2 returns 204 first time, 404 second time")
     void testDeleteBookIdempotency() throws Exception {
         // First delete -> 204
-        mockMvc.perform(delete("/api/books/2"))
+        mockMvc.perform(delete("/api/books/2").with(csrf()))
                 .andExpect(status().isNoContent());
 
         // Second delete -> 404
-        mockMvc.perform(delete("/api/books/2"))
+        mockMvc.perform(delete("/api/books/2").with(csrf()))
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(404));
@@ -242,7 +249,9 @@ class BookRestApiTests {
                 .andExpect(jsonPath("$[0].title").value("Clean Code"))
                 .andExpect(jsonPath("$[1].title").value("Effective Java"));
 
-        mockMvc.perform(post("/api/books/archive").param("year", "1950"))
+        mockMvc.perform(post("/api/books/archive")
+                        .with(csrf())
+                        .param("year", "1950"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.archivedThresholdYear").value(1950))
                 .andExpect(jsonPath("$.rowsUpdated").value(2));

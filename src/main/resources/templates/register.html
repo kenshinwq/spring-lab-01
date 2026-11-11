@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — Variant 2</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+    <div class="header-nav">
+        <h1>Create Account <small class="muted">(Variant 2: Self-Registration)</small></h1>
+        <div class="auth-links">
+            <a th:href="@{/}" class="btn-secondary">Home</a>
+            <a th:href="@{/login}" class="btn-primary">Log in</a>
+        </div>
+    </div>
+
+    <div class="flash" th:if="${param.registered}">
+        Registration succeeded!
+        <span th:if="${registeredUsername}" th:text="'Account «' + ${registeredUsername} + '» created with ROLE_USER and BCrypt password hash.'"></span>
+        <a th:href="@{/login}" class="nav-link">Proceed to Sign In &rarr;</a>
+    </div>
+
+    <form th:action="@{/register}" th:object="${form}" method="post" class="card">
+        <div class="alert alert-danger" th:if="${#fields.hasAnyErrors()}">
+            <p><strong>Registration failed:</strong></p>
+            <ul>
+                <li th:each="e : ${#fields.allErrors()}" th:text="${e}">Error</li>
+            </ul>
+        </div>
+
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input id="username" type="text" th:field="*{username}" th:errorclass="is-invalid" placeholder="e.g. student02" autocomplete="username">
+            <span class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password <small class="muted">(will be hashed with BCrypt before storage)</small></label>
+            <input id="password" type="password" th:field="*{password}" th:errorclass="is-invalid" placeholder="Minimum 6 characters" autocomplete="new-password">
+            <span class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input id="confirmPassword" type="password" th:field="*{confirmPassword}" th:errorclass="is-invalid" placeholder="Re-enter password" autocomplete="new-password">
+            <span class="error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit">Register</button>
+            <a th:href="@{/login}" class="btn-secondary">Already have an account? Log in</a>
+        </div>
+    </form>
+</body>
+</html>

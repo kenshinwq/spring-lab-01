@@ -4,6 +4,7 @@ import kz.iitu.springlab.web.Genre;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,6 +57,7 @@ public class BookService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public Book create(Book book) {
         String authorName = book.getAuthor() != null ? book.getAuthor().getName().trim() : "";
         if (!authorName.isBlank() && repository.existsByTitleIgnoreCaseAndAuthorNameIgnoreCase(book.getTitle().trim(), authorName)) {
@@ -72,6 +74,7 @@ public class BookService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public Book update(long id, Book incoming) {
         Book existing = repository.findById(id)
                 .orElseThrow(() -> new BookNotFoundException(id));
@@ -90,11 +93,15 @@ public class BookService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public boolean delete(long id) {
-        if (!repository.existsById(id)) {
-            throw new BookNotFoundException(id);
+        Book existing = repository.findById(id)
+                .orElseThrow(() -> new BookNotFoundException(id));
+        if (existing.getAuthor() != null) {
+            existing.getAuthor().removeBook(existing);
         }
-        repository.deleteById(id);
+        repository.delete(existing);
+        repository.flush();
         return true;
     }
 
@@ -125,6 +132,7 @@ public class BookService {
     }
 
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public int archiveOlderThan(int year) {
         return repository.archiveOlderThan(year);
     }

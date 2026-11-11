@@ -57,6 +57,15 @@ public class BookPageController {
         return "redirect:/books";
     }
 
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable long id, RedirectAttributes redirect) {
+        Book book = service.getById(id);
+        service.delete(id);
+        redirect.addFlashAttribute("message",
+                "Book «" + book.getTitle() + "» has been deleted");
+        return "redirect:/books";
+    }
+
     @GetMapping("/{id}")
     public String get(@PathVariable long id, Model model) {
         Book book = service.getById(id);
