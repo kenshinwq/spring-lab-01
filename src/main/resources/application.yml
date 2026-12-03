@@ -14,6 +14,24 @@ spring:
       hibernate:
         format_sql: true
         highlight_sql: true
+  cache:
+    type: redis
+    cache-names: books
+    redis:
+      time-to-live: 10m
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  task:
+    execution:
+      thread-name-prefix: async-
+      pool:
+        core-size: 4
+        max-size: 8
+        queue-capacity: 50
+    scheduling:
+      thread-name-prefix: sched-
   messages:
     basename: messages
     encoding: UTF-8
@@ -21,6 +39,16 @@ spring:
 
 server:
   port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,caches
+
+logging:
+  level:
+    org.hibernate.SQL: debug
 
 springdoc:
   swagger-ui:

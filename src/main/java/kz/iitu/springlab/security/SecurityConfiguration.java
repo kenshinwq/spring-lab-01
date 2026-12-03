@@ -20,6 +20,7 @@ public class SecurityConfiguration {
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/", "/login", "/register", "/css/**", "/js/**", "/error").permitAll()
+                .requestMatchers("/actuator/health", "/actuator/caches", "/api/slow", "/api/async/**").permitAll()
                 .requestMatchers("/books/new", "/books/*/edit", "/books/*/delete").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/books/**").hasAnyRole("USER", "ADMIN")
                 .requestMatchers("/books/**").hasRole("ADMIN")

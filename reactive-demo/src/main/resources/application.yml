@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: reactive-demo
+
+server:
+  port: 8081

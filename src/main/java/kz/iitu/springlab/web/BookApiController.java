@@ -74,8 +74,7 @@ public class BookApiController {
     public BookResponse find(
             @Parameter(description = "Identifier of the book", example = "1")
             @PathVariable long id) {
-        return mapper.toResponse(service.findById(id)
-                .orElseThrow(() -> new BookNotFoundException(id)));
+        return service.byId(id);
     }
 
     @Operation(summary = "Create a new book")

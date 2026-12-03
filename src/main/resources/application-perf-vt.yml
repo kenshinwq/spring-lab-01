@@ -1,0 +1,13 @@
+spring:
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  tomcat:
+    threads:
+      max: 20
+
+logging:
+  level:
+    org.hibernate.SQL: warn

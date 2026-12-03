@@ -1,6 +1,10 @@
 package kz.iitu.springlab.catalog;
 
 import kz.iitu.springlab.web.Genre;
+import kz.iitu.springlab.web.dto.BookResponse;
+import org.springframework.cache.annotation.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -12,6 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@CacheConfig(cacheNames = "books")
 @Transactional(readOnly = true)
 public class BookService {
 
@@ -51,6 +56,21 @@ public class BookService {
         return repository.findById(id);
     }
 
+    @Cacheable(key = "#id", unless = "#result == null")
+    public BookResponse byId(long id) {
+        Book book = repository.findById(id)
+                .orElseThrow(() -> new BookNotFoundException(id));
+        String authorName = book.getAuthor() != null ? book.getAuthor().getName() : null;
+        return new BookResponse(
+                book.getId(),
+                book.getTitle(),
+                authorName,
+                book.getYear(),
+                book.getGenre(),
+                book.getCreatedAt()
+        );
+    }
+
     public Book getById(long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new BookNotFoundException(id));
@@ -75,6 +95,7 @@ public class BookService {
 
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
+    @CacheEvict(key = "#id")
     public Book update(long id, Book incoming) {
         Book existing = repository.findById(id)
                 .orElseThrow(() -> new BookNotFoundException(id));
@@ -94,6 +115,7 @@ public class BookService {
 
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
+    @CacheEvict(key = "#id")
     public boolean delete(long id) {
         Book existing = repository.findById(id)
                 .orElseThrow(() -> new BookNotFoundException(id));
